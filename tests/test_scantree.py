@@ -50,6 +50,20 @@ class TestScantree:
 
         assert_dir_node_equal(tree, tree_expected)
 
+    @pytest.mark.skipif(name == "nt", reason="Symlinks require privileges on Windows")
+    @pytest.mark.parametrize("allow_cyclic_links", [True, False])
+    def test_symlinked_root(self, tmp_path, allow_cyclic_links):
+        target = tmp_path / "target"
+        target.mkdir()
+        (target / "file").touch()
+        alias = tmp_path / "alias"
+        symlink(target, alias)
+
+        tree = scantree(alias, allow_cyclic_links=allow_cyclic_links)
+
+        assert isinstance(tree, DirNode)
+        assert [file.relative for file in tree.files] == ["file"]
+
     def test_not_a_directory(self, tmpdir):
         tmpdir.ensure("root/f1")
         # does not exist

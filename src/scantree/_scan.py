@@ -174,7 +174,7 @@ def scantree(
         follow_links=follow_links,
         allow_cyclic_links=allow_cyclic_links,
         include_empty=include_empty,
-        parents={path.real: path},
+        parents={},
     )
 
     result = dir_apply(root_dir_node)
